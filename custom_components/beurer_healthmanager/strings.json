@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "beurer HealthManager Pro",
+        "description": "Log in with your HealthManager Pro account. Add the integration once per person (account) to track several users of one scale.",
+        "data": { "email": "E-mail", "password": "Password", "region": "Region" }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "Enter the current password for {email}.",
+        "data": { "password": "Password" }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid e-mail or password.",
+      "cannot_connect": "Could not reach the beurer cloud."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Re-authentication successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": { "scan_interval": "Polling interval (minutes)" },
+        "data_description": { "scan_interval": "How often the beurer cloud is checked for new measurements (5–240). Use the \"Refresh\" button to fetch immediately." }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": { "name": "Refresh" }
+    },
+    "sensor": {
+      "weight": { "name": "Weight" },
+      "bmi": { "name": "BMI" },
+      "body_fat": { "name": "Body fat" },
+      "body_water": { "name": "Body water" },
+      "muscle": { "name": "Muscle" },
+      "bone_mass": { "name": "Bone mass" },
+      "bmr": { "name": "Basal metabolic rate" },
+      "amr": { "name": "Active metabolic rate" },
+      "soft_lean_mass": { "name": "Soft lean mass" },
+      "lean_body_mass": { "name": "Lean body mass" },
+      "protein_mass": { "name": "Protein mass" },
+      "subcutaneous_fat": { "name": "Subcutaneous fat" },
+      "ideal_weight": { "name": "Ideal weight" },
+      "measured_at": { "name": "Last weighing" },
+      "unassigned": { "name": "Unassigned scale measurements" },
+      "weight_change_7d": { "name": "Weight change 7 days" },
+      "weight_change_30d": { "name": "Weight change 30 days" },
+      "bp_systolic_avg_7d": { "name": "Systolic 7-day average" },
+      "bp_diastolic_avg_7d": { "name": "Diastolic 7-day average" },
+      "bp_classification": {
+        "name": "Blood pressure category",
+        "state": {
+          "optimal": "Optimal",
+          "normal": "Normal",
+          "high_normal": "High normal",
+          "grade_1": "Hypertension grade 1",
+          "grade_2": "Hypertension grade 2",
+          "grade_3": "Hypertension grade 3"
+        }
+      }
+    }
+  }
+}

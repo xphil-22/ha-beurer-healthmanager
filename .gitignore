@@ -1,0 +1,16 @@
+# credentials – never commit
+.env
+*.env
+secrets.yaml
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.vscode/
+.idea/
+*.apk
+*.xapk

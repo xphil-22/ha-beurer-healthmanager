@@ -1,0 +1,50 @@
+blueprint:
+  name: beurer HealthManager Pro – notify after weighing
+  description: >-
+    Sends a push notification with weight, change since the previous weighing and
+    body fat as soon as a new scale measurement arrives in the beurer cloud.
+  domain: automation
+  source_url: https://github.com/xphil-22/ha-beurer-healthmanager/blob/main/blueprints/automation/beurer_healthmanager/notify_after_weighing.yaml
+  input:
+    account:
+      name: Account
+      description: HealthManager Pro account (person) to watch.
+      selector:
+        config_entry:
+          integration: beurer_healthmanager
+    notify_device:
+      name: Device to notify
+      description: Device running the Home Assistant Companion app.
+      selector:
+        device:
+          filter:
+            integration: mobile_app
+
+trigger:
+  - trigger: event
+    event_type: beurer_healthmanager_new_measurement
+    event_data:
+      category: weight
+
+condition:
+  - condition: template
+    value_template: "{{ trigger.event.data.entry_id == account_entry }}"
+
+variables:
+  account_entry: !input account
+  d: "{{ trigger.event.data.data }}"
+  p: "{{ trigger.event.data.previous }}"
+  change: >-
+    {% if p and p.weight %}{{ '%+.1f' | format(d.weight - p.weight) }} kg{% else %}–{% endif %}
+
+action:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: "⚖️ {{ d.weight | round(1) }} kg"
+    message: >-
+      Change since last weighing: {{ change }}{% if d.bodyFat %}
+      · Body fat {{ d.bodyFat | round(1) }} %{% endif %}{% if d.musclePercentage %}
+      · Muscle {{ d.musclePercentage | round(1) }} %{% endif %}
+
+mode: queued

@@ -1,0 +1,18 @@
+{
+  "domain": "beurer_healthmanager",
+  "name": "beurer HealthManager Pro",
+  "after_dependencies": [
+    "recorder"
+  ],
+  "codeowners": [
+    "@xphil-22"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/xphil-22/ha-beurer-healthmanager",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/xphil-22/ha-beurer-healthmanager/issues",
+  "requirements": [],
+  "version": "0.3.0"
+}
