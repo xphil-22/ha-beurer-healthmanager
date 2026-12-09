@@ -17,10 +17,10 @@ class BeurerEntity(CoordinatorEntity[BeurerCoordinator]):
         entry = coordinator.entry
         account = entry.unique_id or entry.entry_id
         self._attr_unique_id = f"{account}_{key}"
-        name = coordinator.api.first_name or entry.title
+        first_name = coordinator.api.first_name
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, account)},
-            name=f"HealthManager Pro {name}",
+            name=f"HealthManager Pro {first_name}" if first_name else "HealthManager Pro",
             manufacturer="beurer",
             model="HealthManager Pro (cloud)",
             entry_type=DeviceEntryType.SERVICE,

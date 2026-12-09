@@ -117,7 +117,6 @@ class BeurerCoordinator(DataUpdateCoordinator[BeurerData]):
                         EVENT_NEW_MEASUREMENT,
                         {
                             "entry_id": self.entry.entry_id,
-                            "account": self.entry.title,
                             "category": category,
                             "measured_at": ts.isoformat() if ts else None,
                             "data": _public(rec),

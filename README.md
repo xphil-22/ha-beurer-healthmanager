@@ -29,7 +29,7 @@ The app keeps working as usual.
 - **Refresh button** to fetch new measurements immediately; polling interval configurable (5–240 min,
   default 15) under *Configure*.
 - Event `beurer_healthmanager_new_measurement` is fired for every new entry (all categories), e.g. for
-  automations. Event data: `entry_id`, `account`, `category`, `measured_at`, `data`, `previous`
+  automations. Event data: `entry_id`, `category`, `measured_at`, `data`, `previous`
   (the entry before, e.g. to calculate the change).
 - Re-authentication flow when the password changes, diagnostics download.
 

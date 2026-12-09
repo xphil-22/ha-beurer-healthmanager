@@ -99,7 +99,8 @@ async def test_new_category_event_and_button(hass, mock_api, entry):
     assert hass.states.get(P + "temperature_temperature").state == "36.8"
     assert sorted(e.data["category"] for e in events) == ["temperature", "weight"]
     w = next(e for e in events if e.data["category"] == "weight")
-    assert w.data["account"] == "test@example.com"
+    assert "account" not in w.data
+    assert w.data["entry_id"] == entry.entry_id
     assert w.data["previous"]["weight"] == 71.9
     assert "device" not in w.data["data"]
 
@@ -127,3 +128,18 @@ async def test_unload_and_diagnostics(hass, hass_client, mock_api, entry):
     assert diag["unit_formats"] == {"weightFormat": 0, "glucoseFormat": 0}
     assert "weight.weight" in diag["statistics_sources"]
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_device_name_without_first_name(hass, mock_api, entry):
+    """Without a first name the device gets a neutral name, never the e-mail address."""
+    from unittest.mock import PropertyMock, patch
+
+    from homeassistant.helpers import device_registry as dr
+
+    with patch(
+        "custom_components.beurer_healthmanager.api.BeurerHealthManagerApi.first_name",
+        new_callable=PropertyMock, return_value=None,
+    ):
+        await _setup(hass, entry)
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert [d.name for d in devices] == ["HealthManager Pro"]
