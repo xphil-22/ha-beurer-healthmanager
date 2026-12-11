@@ -8,14 +8,17 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, CONF_SCAN_INTERVAL
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
 from .api import BeurerApiError, BeurerAuthError, BeurerHealthManagerApi
 from .const import CONF_REGION, DEFAULT_SCAN_MINUTES, DOMAIN, MAX_SCAN_MINUTES, MIN_SCAN_MINUTES
 
+PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+
 SCHEMA = vol.Schema(
     {
-        vol.Required(CONF_EMAIL): str,
-        vol.Required(CONF_PASSWORD): str,
+        vol.Required(CONF_EMAIL): TextSelector(TextSelectorConfig(type=TextSelectorType.EMAIL)),
+        vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
         vol.Required(CONF_REGION, default="eu"): vol.In({"eu": "Europe / World", "us": "USA"}),
     }
 )
@@ -87,7 +90,7 @@ class BeurerConfigFlow(ConfigFlow, domain=DOMAIN):
             errors["base"] = err
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR}),
             description_placeholders={"email": entry.data[CONF_EMAIL]},
             errors=errors,
         )
