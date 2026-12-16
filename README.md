@@ -81,9 +81,13 @@ shown in the sensor *Unassigned scale measurements*; assign them in the app.
 ## Installation
 
 ### HACS (recommended)
-1. HACS → ⋮ → *Custom repositories* → add `https://github.com/xphil-22/ha-beurer-healthmanager`, type *Integration*.
-2. Install **beurer HealthManager Pro** and restart Home Assistant.
+1. In HACS, search for **beurer HealthManager Pro** and open it.
+2. Download it and restart Home Assistant.
 3. *Settings → Devices & services → Add integration → beurer HealthManager Pro*.
+
+If the integration does not show up in the search (for example if HACS has not refreshed its catalog yet),
+add it as a custom repository instead: HACS → ⋮ → *Custom repositories* →
+`https://github.com/xphil-22/ha-beurer-healthmanager`, type *Integration*, then continue with step 2.
 
 ### Manual
 Copy `custom_components/beurer_healthmanager` to `<config>/custom_components/`, restart, add the integration.
