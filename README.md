@@ -13,6 +13,10 @@ The app keeps working as usual.
 
 *Example dashboard built from the sensors of this integration (demo data).*
 
+![Scale dashboard with body composition, records and 12-month history (demo data)](docs/scale.png)
+
+*Scale view with body composition, yearly records and 12-month history (demo data).*
+
 > [!IMPORTANT]
 > This project is **not affiliated with, endorsed or supported by Beurer GmbH**. "beurer" and
 > "HealthManager Pro" are trademarks of Beurer GmbH and are used only to describe compatibility.
