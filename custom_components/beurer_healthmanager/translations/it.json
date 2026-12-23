@@ -178,13 +178,13 @@
     "category": {
       "options": {
         "weight": "Bilancia",
-        "bloodPressure": "Pressione arteriosa",
-        "bloodGlucose": "Glicemia",
-        "pulseOximetry": "Pulsossimetro",
+        "blood_pressure": "Pressione arteriosa",
+        "blood_glucose": "Glicemia",
+        "pulse_oximetry": "Pulsossimetro",
         "temperature": "Temperatura",
         "ecg": "ECG",
         "activity": "Attività",
-        "activityPulse": "Polso attività",
+        "activity_pulse": "Polso attività",
         "sleep": "Sonno",
         "water": "Idratazione",
         "medication": "Assunzione farmaci",

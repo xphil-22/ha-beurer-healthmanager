@@ -178,13 +178,13 @@
     "category": {
       "options": {
         "weight": "Scale",
-        "bloodPressure": "Blood pressure",
-        "bloodGlucose": "Blood glucose",
-        "pulseOximetry": "Pulse oximeter",
+        "blood_pressure": "Blood pressure",
+        "blood_glucose": "Blood glucose",
+        "pulse_oximetry": "Pulse oximeter",
         "temperature": "Temperature",
         "ecg": "ECG",
         "activity": "Activity",
-        "activityPulse": "Activity pulse",
+        "activity_pulse": "Activity pulse",
         "sleep": "Sleep",
         "water": "Water intake",
         "medication": "Medication",

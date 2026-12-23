@@ -1,6 +1,7 @@
 """Action `beurer_healthmanager.get_measurements`: returns stored measurements as response data."""
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import voluptuous as vol
@@ -13,6 +14,9 @@ from homeassistant.util import dt as dt_util
 from .api import record_time
 from .const import CATEGORIES, DOMAIN, SERVICE_GET_MEASUREMENTS
 
+# Translation keys must be snake_case: blood_pressure -> bloodPressure (the cloud's name).
+OPTIONS: dict[str, str] = {re.sub(r"(?<=[a-z])([A-Z])", r"_\1", c).lower(): c for c in CATEGORIES}
+
 ATTR_CONFIG_ENTRY = "config_entry_id"
 ATTR_CATEGORY = "category"
 ATTR_START = "start"
@@ -23,7 +27,7 @@ MAX_LIMIT = 1000
 SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_CONFIG_ENTRY): cv.string,
-        vol.Required(ATTR_CATEGORY): vol.In(CATEGORIES),
+        vol.Required(ATTR_CATEGORY): vol.In(OPTIONS),
         vol.Optional(ATTR_START): cv.datetime,
         vol.Optional(ATTR_END): cv.datetime,
         vol.Optional(ATTR_LIMIT, default=100): vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_LIMIT)),
@@ -46,7 +50,7 @@ def _entry_records(hass: HomeAssistant, entry_id: str, category: str) -> list[di
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
     async def get_measurements(call: ServiceCall) -> ServiceResponse:
-        records = _entry_records(hass, call.data[ATTR_CONFIG_ENTRY], call.data[ATTR_CATEGORY])
+        records = _entry_records(hass, call.data[ATTR_CONFIG_ENTRY], OPTIONS[call.data[ATTR_CATEGORY]])
         start = dt_util.as_utc(call.data[ATTR_START]) if ATTR_START in call.data else None
         end = dt_util.as_utc(call.data[ATTR_END]) if ATTR_END in call.data else None
         out: list[dict[str, Any]] = []

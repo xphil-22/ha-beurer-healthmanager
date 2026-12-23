@@ -178,13 +178,13 @@
     "category": {
       "options": {
         "weight": "Waage",
-        "bloodPressure": "Blutdruck",
-        "bloodGlucose": "Blutzucker",
-        "pulseOximetry": "Pulsoximeter",
+        "blood_pressure": "Blutdruck",
+        "blood_glucose": "Blutzucker",
+        "pulse_oximetry": "Pulsoximeter",
         "temperature": "Temperatur",
         "ecg": "EKG",
         "activity": "Aktivität",
-        "activityPulse": "Aktivitätspuls",
+        "activity_pulse": "Aktivitätspuls",
         "sleep": "Schlaf",
         "water": "Trinkmenge",
         "medication": "Medikamenteneinnahme",

@@ -178,13 +178,13 @@
     "category": {
       "options": {
         "weight": "Waga",
-        "bloodPressure": "Ciśnienie krwi",
-        "bloodGlucose": "Glukoza we krwi",
-        "pulseOximetry": "Pulsoksymetr",
+        "blood_pressure": "Ciśnienie krwi",
+        "blood_glucose": "Glukoza we krwi",
+        "pulse_oximetry": "Pulsoksymetr",
         "temperature": "Temperatura",
         "ecg": "EKG",
         "activity": "Aktywność",
-        "activityPulse": "Tętno aktywności",
+        "activity_pulse": "Tętno aktywności",
         "sleep": "Sen",
         "water": "Spożycie wody",
         "medication": "Przyjmowanie leków",

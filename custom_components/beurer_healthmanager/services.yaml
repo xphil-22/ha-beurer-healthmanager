@@ -13,13 +13,13 @@ get_measurements:
           translation_key: category
           options:
             - weight
-            - bloodPressure
-            - bloodGlucose
-            - pulseOximetry
+            - blood_pressure
+            - blood_glucose
+            - pulse_oximetry
             - temperature
             - ecg
             - activity
-            - activityPulse
+            - activity_pulse
             - sleep
             - water
             - medication

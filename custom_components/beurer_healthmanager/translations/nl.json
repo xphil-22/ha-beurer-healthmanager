@@ -178,13 +178,13 @@
     "category": {
       "options": {
         "weight": "Weegschaal",
-        "bloodPressure": "Bloeddruk",
-        "bloodGlucose": "Bloedglucose",
-        "pulseOximetry": "Pulsoximeter",
+        "blood_pressure": "Bloeddruk",
+        "blood_glucose": "Bloedglucose",
+        "pulse_oximetry": "Pulsoximeter",
         "temperature": "Temperatuur",
         "ecg": "ECG",
         "activity": "Activiteit",
-        "activityPulse": "Activiteitspols",
+        "activity_pulse": "Activiteitspols",
         "sleep": "Slaap",
         "water": "Waterinname",
         "medication": "Medicijninname",

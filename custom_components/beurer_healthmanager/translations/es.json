@@ -178,13 +178,13 @@
     "category": {
       "options": {
         "weight": "Báscula",
-        "bloodPressure": "Presión arterial",
-        "bloodGlucose": "Glucosa en sangre",
-        "pulseOximetry": "Pulsioxímetro",
+        "blood_pressure": "Presión arterial",
+        "blood_glucose": "Glucosa en sangre",
+        "pulse_oximetry": "Pulsioxímetro",
         "temperature": "Temperatura",
         "ecg": "ECG",
         "activity": "Actividad",
-        "activityPulse": "Pulso de actividad",
+        "activity_pulse": "Pulso de actividad",
         "sleep": "Sueño",
         "water": "Ingesta de agua",
         "medication": "Toma de medicamentos",

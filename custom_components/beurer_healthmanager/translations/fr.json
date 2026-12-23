@@ -178,13 +178,13 @@
     "category": {
       "options": {
         "weight": "Balance",
-        "bloodPressure": "Tension artérielle",
-        "bloodGlucose": "Glycémie",
-        "pulseOximetry": "Oxymètre de pouls",
+        "blood_pressure": "Tension artérielle",
+        "blood_glucose": "Glycémie",
+        "pulse_oximetry": "Oxymètre de pouls",
         "temperature": "Température",
         "ecg": "ECG",
         "activity": "Activité",
-        "activityPulse": "Pouls d'activité",
+        "activity_pulse": "Pouls d'activité",
         "sleep": "Sommeil",
         "water": "Hydratation",
         "medication": "Prise de médicaments",

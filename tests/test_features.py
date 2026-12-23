@@ -53,7 +53,7 @@ async def test_get_measurements(hass, mock_api, entry):
     assert [m["weight"] for m in res["measurements"]] == [72.979996, 74.0]
 
     res = await hass.services.async_call(
-        DOMAIN, "get_measurements", {"config_entry_id": entry.entry_id, "category": "bloodPressure", "limit": 1},
+        DOMAIN, "get_measurements", {"config_entry_id": entry.entry_id, "category": "blood_pressure", "limit": 1},
         blocking=True, return_response=True,
     )
     assert res["count"] == 1 and res["measurements"][0]["systolic"] == 142

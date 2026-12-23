@@ -111,7 +111,7 @@ so it does not cause extra cloud requests.
 action: beurer_healthmanager.get_measurements
 data:
   config_entry_id: <your entry>   # pick the account in the UI
-  category: bloodPressure         # weight, bloodPressure, bloodGlucose, ...
+  category: blood_pressure        # weight, blood_pressure, blood_glucose, ...
   start: "2026-12-01 00:00:00"    # optional
   end: "2026-12-31 23:59:59"      # optional
   limit: 100                      # optional, 1–1000
