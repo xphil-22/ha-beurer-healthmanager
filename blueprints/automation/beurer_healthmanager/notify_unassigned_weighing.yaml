@@ -1,0 +1,45 @@
+blueprint:
+  name: beurer HealthManager Pro – unassigned weighing
+  description: >-
+    Notifies you when the scale stores a weighing it could not assign to anybody, so you can
+    assign it in the HealthManager Pro app.
+  domain: automation
+  source_url: https://github.com/xphil-22/ha-beurer-healthmanager/blob/main/blueprints/automation/beurer_healthmanager/notify_unassigned_weighing.yaml
+  input:
+    unassigned_sensor:
+      name: Unassigned scale measurements
+      description: The sensor "Unassigned scale measurements" of the account.
+      selector:
+        entity:
+          filter:
+            integration: beurer_healthmanager
+            domain: sensor
+    notify_device:
+      name: Device to notify
+      description: Device running the Home Assistant Companion app.
+      selector:
+        device:
+          filter:
+            integration: mobile_app
+
+trigger:
+  - trigger: state
+    entity_id: !input unassigned_sensor
+
+condition:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none and trigger.from_state.state | is_number
+         and trigger.to_state.state | is_number
+         and trigger.to_state.state | int > trigger.from_state.state | int }}
+
+action:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: "⚖️ Unassigned weighing"
+    message: >-
+      {{ trigger.to_state.attributes.latest_weight | default('?') }} kg could not be assigned to a person.
+      Open the HealthManager Pro app to assign it.
+
+mode: queued

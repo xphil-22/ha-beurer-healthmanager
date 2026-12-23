@@ -26,7 +26,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .api import record_time
-from .const import CATEGORIES, META_FIELDS
+from .const import CATEGORIES, CONF_GOAL_WEIGHT, META_FIELDS, NON_MEASUREMENT
 from .coordinator import BeurerCoordinator, BeurerData, StatSource
 from .entity import BeurerEntity
 
@@ -122,7 +122,7 @@ CATEGORY_NAMES: dict[str, str] = {
     "medicine": "Medicines",
     "comment": "Diary",
 }
-_NON_MEASUREMENT = {"medication", "medicine", "comment"}
+_NON_MEASUREMENT = NON_MEASUREMENT
 
 # Blood pressure classification of the European Society of Hypertension (ESH 2023), office values.
 BP_CLASSES = ["optimal", "normal", "high_normal", "grade_1", "grade_2", "grade_3"]
@@ -149,6 +149,46 @@ def _numeric_fields(records: list[dict[str, Any]]) -> set[str]:
     return {k for r in records for k, v in r.items() if k not in META_FIELDS and _is_number(v)}
 
 
+def _weight_points(data: BeurerData | None) -> list[tuple[datetime, float]]:
+    """(time, kg) of all own weighings, newest first."""
+    if not data:
+        return []
+    return [
+        (ts, float(r["weight"]))
+        for r in data.records.get("weight", ())
+        if _is_number(r.get("weight")) and r["weight"] > 0 and (ts := record_time(r))
+    ]
+
+
+def weight_trend(points: list[tuple[datetime, float]], days: int = 30) -> tuple[float, int] | None:
+    """Least-squares slope in kg per week over the `days` before the latest weighing.
+
+    Needs at least three weighings spanning a week, otherwise single outliers dominate.
+    Returns (kg/week, number of weighings).
+    """
+    if not points:
+        return None
+    since = points[0][0] - timedelta(days=days)
+    pts = [(ts.timestamp() / 86_400, w) for ts, w in points if ts >= since]
+    if len(pts) < 3 or pts[0][0] - pts[-1][0] < 7:
+        return None
+    mx = sum(x for x, _ in pts) / len(pts)
+    my = sum(y for _, y in pts) / len(pts)
+    var = sum((x - mx) ** 2 for x, _ in pts)
+    slope = sum((x - mx) * (y - my) for x, y in pts) / var
+    return slope * 7, len(pts)
+
+
+def bp_period(ts: datetime) -> str | None:
+    """Home measurement slot (ESH): morning 04:00–11:59, evening 17:00–03:59 local time."""
+    hour = dt_util.as_local(ts).hour
+    if 4 <= hour < 12:
+        return "morning"
+    if hour >= 17 or hour < 4:
+        return "evening"
+    return None
+
+
 def _attrs(record: dict[str, Any] | None) -> dict[str, Any] | None:
     if not record:
         return None
@@ -172,7 +212,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         WeightChangeSensor(coordinator, 7),
         WeightChangeSensor(coordinator, 30),
         UnassignedSensor(coordinator),
+        WeightAverageSensor(coordinator),
+        WeightTrendSensor(coordinator),
+        DaysSinceSensor(coordinator, "weight"),
     ]
+    goal = entry.options.get(CONF_GOAL_WEIGHT) or 0
+    if goal > 0:
+        entities.append(GoalSensor(coordinator, float(goal)))
     known.update(e.unique_id for e in entities)  # type: ignore[misc]
 
     @callback
@@ -188,6 +234,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
             candidates: list[SensorEntity] = []
             if category != "weight":
                 candidates.append(LastEntrySensor(coordinator, category))
+                if category not in _NON_MEASUREMENT:
+                    candidates.append(DaysSinceSensor(coordinator, category))
             if category == "medicine":
                 candidates.append(CountSensor(coordinator, category))
             # Medication, medicines and diary entries are not measurements: last entry/count only.
@@ -198,10 +246,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                 candidates.append(FieldSensor(coordinator, category, fld))
             if category == "bloodPressure" and {"systolic", "diastolic"} <= fields:
                 candidates += [
-                    BloodPressureAverageSensor(coordinator, "systolic"),
-                    BloodPressureAverageSensor(coordinator, "diastolic"),
-                    BloodPressureClassSensor(coordinator),
+                    BloodPressureAverageSensor(coordinator, fld, period)
+                    for period in (None, "morning", "evening")
+                    for fld in ("systolic", "diastolic")
                 ]
+                candidates += [BloodPressureClassSensor(coordinator), PulsePressureSensor(coordinator)]
             for ent in candidates:
                 if ent.unique_id not in known:
                     known.add(ent.unique_id)  # type: ignore[arg-type]
@@ -364,13 +413,7 @@ class WeightChangeSensor(BeurerSensor):
         self._days = days
 
     def _calc(self) -> tuple[float, float, datetime] | None:
-        if not self.data:
-            return None
-        points = [
-            (ts, float(r["weight"]))
-            for r in self.data.records.get("weight", ())
-            if _is_number(r.get("weight")) and r["weight"] > 0 and (ts := record_time(r))
-        ]
+        points = _weight_points(self.data)
         if len(points) < 2:
             return None
         latest_ts, latest_w = points[0]
@@ -398,17 +441,23 @@ class WeightChangeSensor(BeurerSensor):
 
 
 class BloodPressureAverageSensor(BeurerSensor):
-    """Average of all blood pressure measurements of the last 7 days."""
+    """Average of the blood pressure measurements of the last 7 days.
+
+    With `period` only morning or evening measurements count, as recommended by the ESH for
+    home blood pressure monitoring.
+    """
 
     _attr_device_class = SensorDeviceClass.PRESSURE
     _attr_native_unit_of_measurement = MMHG
     _attr_state_class = _M
     _attr_suggested_display_precision = 0
 
-    def __init__(self, coordinator: BeurerCoordinator, field: str) -> None:
-        super().__init__(coordinator, f"bloodPressure_{field}_avg_7d")
-        self._attr_translation_key = f"bp_{field}_avg_7d"
+    def __init__(self, coordinator: BeurerCoordinator, field: str, period: str | None = None) -> None:
+        suffix = f"_{period}" if period else ""
+        super().__init__(coordinator, f"bloodPressure_{field}_avg_7d{suffix}")
+        self._attr_translation_key = f"bp_{field}_avg_7d{suffix}"
         self._field = field
+        self._period = period
 
     def _values(self) -> list[float]:
         if not self.data:
@@ -418,6 +467,7 @@ class BloodPressureAverageSensor(BeurerSensor):
             float(r[self._field])
             for r in self.data.records.get("bloodPressure", ())
             if _is_number(r.get(self._field)) and (ts := record_time(r)) and ts >= since
+            and (self._period is None or bp_period(ts) == self._period)
         ]
 
     @property
@@ -461,3 +511,131 @@ class BloodPressureClassSensor(BeurerSensor):
             return None
         return {**(_attrs(rec) or {}), "systolic": rec["systolic"], "diastolic": rec["diastolic"],
                 "scale": "ESH 2023 (office blood pressure)"}
+
+
+class PulsePressureSensor(BeurerSensor):
+    """Systolic minus diastolic of the latest blood pressure measurement."""
+
+    _attr_translation_key = "bp_pulse_pressure"
+    _attr_device_class = SensorDeviceClass.PRESSURE
+    _attr_native_unit_of_measurement = MMHG
+    _attr_state_class = _M
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator: BeurerCoordinator) -> None:
+        super().__init__(coordinator, "bloodPressure_pulse_pressure")
+
+    def _record(self) -> dict[str, Any] | None:
+        if not self.data:
+            return None
+        return next(
+            (r for r in self.data.records.get("bloodPressure", ())
+             if _is_number(r.get("systolic")) and _is_number(r.get("diastolic"))),
+            None,
+        )
+
+    @property
+    def native_value(self) -> float | None:
+        rec = self._record()
+        return rec["systolic"] - rec["diastolic"] if rec else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        return _attrs(self._record())
+
+
+class WeightAverageSensor(BeurerSensor):
+    """Mean of all weighings in the 7 days up to the latest one (smooths out water fluctuations)."""
+
+    _attr_translation_key = "weight_avg_7d"
+    _attr_device_class = SensorDeviceClass.WEIGHT
+    _attr_native_unit_of_measurement = UnitOfMass.KILOGRAMS
+    _attr_state_class = _M
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, coordinator: BeurerCoordinator) -> None:
+        super().__init__(coordinator, "weight_avg_7d")
+
+    def _values(self) -> list[float]:
+        points = _weight_points(self.data)
+        if not points:
+            return []
+        since = points[0][0] - timedelta(days=7)
+        return [w for ts, w in points if ts >= since]
+
+    @property
+    def native_value(self) -> float | None:
+        vals = self._values()
+        return round(sum(vals) / len(vals), 2) if vals else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"measurements": len(self._values())}
+
+
+class WeightTrendSensor(BeurerSensor):
+    """Weight trend in kg per week (linear regression over the last 30 days of weighings)."""
+
+    _attr_translation_key = "weight_trend"
+    _attr_native_unit_of_measurement = "kg/wk"
+    _attr_state_class = _M
+    _attr_suggested_display_precision = 2
+
+    def __init__(self, coordinator: BeurerCoordinator) -> None:
+        super().__init__(coordinator, "weight_trend")
+
+    @property
+    def native_value(self) -> float | None:
+        res = weight_trend(_weight_points(self.data))
+        return round(res[0], 3) if res else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        res = weight_trend(_weight_points(self.data))
+        return {"measurements": res[1], "period_days": 30} if res else None
+
+
+class GoalSensor(BeurerSensor):
+    """Latest weight minus the goal weight from the options (positive = still to lose)."""
+
+    _attr_translation_key = "weight_to_goal"
+    _attr_device_class = SensorDeviceClass.WEIGHT
+    _attr_native_unit_of_measurement = UnitOfMass.KILOGRAMS
+    _attr_state_class = _M
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, coordinator: BeurerCoordinator, goal: float) -> None:
+        super().__init__(coordinator, "weight_to_goal")
+        self._goal = goal
+
+    @property
+    def native_value(self) -> float | None:
+        points = _weight_points(self.data)
+        return round(points[0][1] - self._goal, 2) if points else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"goal_weight": self._goal}
+
+
+class DaysSinceSensor(BeurerSensor):
+    """Whole days since the newest entry of a category, e.g. for reminders."""
+
+    _attr_native_unit_of_measurement = UnitOfTime.DAYS
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_state_class = _M
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator: BeurerCoordinator, category: str) -> None:
+        super().__init__(coordinator, f"{category}_days_since")
+        self._category = category
+        if category == "weight":
+            self._attr_translation_key = "days_since_weighing"
+        else:
+            self._attr_name = f"{CATEGORY_NAMES.get(category, _humanize(category))} days since last entry"
+
+    @property
+    def native_value(self) -> int | None:
+        rec = self.data.latest(self._category) if self.data else None
+        ts = record_time(rec) if rec else None
+        return max(0, (dt_util.utcnow() - ts).days) if ts else None

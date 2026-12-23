@@ -4,12 +4,18 @@
       "user": {
         "title": "beurer HealthManager Pro",
         "description": "Log in with your HealthManager Pro account. Add the integration once per person (account) to track several users of one scale.",
-        "data": { "email": "E-mail", "password": "Password", "region": "Region" }
+        "data": {
+          "email": "E-mail",
+          "password": "Password",
+          "region": "Region"
+        }
       },
       "reauth_confirm": {
         "title": "Re-authenticate",
         "description": "Enter the current password for {email}.",
-        "data": { "password": "Password" }
+        "data": {
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -25,35 +31,81 @@
     "step": {
       "init": {
         "title": "Options",
-        "data": { "scan_interval": "Polling interval (minutes)" },
-        "data_description": { "scan_interval": "How often the beurer cloud is checked for new measurements (5–240). Use the \"Refresh\" button to fetch immediately." }
+        "data": {
+          "scan_interval": "Polling interval (minutes)",
+          "goal_weight": "Goal weight (kg)"
+        },
+        "data_description": {
+          "scan_interval": "How often the beurer cloud is checked for new measurements (5–240). Use the \"Refresh\" button to fetch immediately.",
+          "goal_weight": "Creates the sensor \"Weight to goal\" (latest weight minus goal). 0 = no goal."
+        }
       }
     }
   },
   "entity": {
     "button": {
-      "refresh": { "name": "Refresh" }
+      "refresh": {
+        "name": "Refresh"
+      }
     },
     "sensor": {
-      "weight": { "name": "Weight" },
-      "bmi": { "name": "BMI" },
-      "body_fat": { "name": "Body fat" },
-      "body_water": { "name": "Body water" },
-      "muscle": { "name": "Muscle" },
-      "bone_mass": { "name": "Bone mass" },
-      "bmr": { "name": "Basal metabolic rate" },
-      "amr": { "name": "Active metabolic rate" },
-      "soft_lean_mass": { "name": "Soft lean mass" },
-      "lean_body_mass": { "name": "Lean body mass" },
-      "protein_mass": { "name": "Protein mass" },
-      "subcutaneous_fat": { "name": "Subcutaneous fat" },
-      "ideal_weight": { "name": "Ideal weight" },
-      "measured_at": { "name": "Last weighing" },
-      "unassigned": { "name": "Unassigned scale measurements" },
-      "weight_change_7d": { "name": "Weight change 7 days" },
-      "weight_change_30d": { "name": "Weight change 30 days" },
-      "bp_systolic_avg_7d": { "name": "Systolic 7-day average" },
-      "bp_diastolic_avg_7d": { "name": "Diastolic 7-day average" },
+      "weight": {
+        "name": "Weight"
+      },
+      "bmi": {
+        "name": "BMI"
+      },
+      "body_fat": {
+        "name": "Body fat"
+      },
+      "body_water": {
+        "name": "Body water"
+      },
+      "muscle": {
+        "name": "Muscle"
+      },
+      "bone_mass": {
+        "name": "Bone mass"
+      },
+      "bmr": {
+        "name": "Basal metabolic rate"
+      },
+      "amr": {
+        "name": "Active metabolic rate"
+      },
+      "soft_lean_mass": {
+        "name": "Soft lean mass"
+      },
+      "lean_body_mass": {
+        "name": "Lean body mass"
+      },
+      "protein_mass": {
+        "name": "Protein mass"
+      },
+      "subcutaneous_fat": {
+        "name": "Subcutaneous fat"
+      },
+      "ideal_weight": {
+        "name": "Ideal weight"
+      },
+      "measured_at": {
+        "name": "Last weighing"
+      },
+      "unassigned": {
+        "name": "Unassigned scale measurements"
+      },
+      "weight_change_7d": {
+        "name": "Weight change 7 days"
+      },
+      "weight_change_30d": {
+        "name": "Weight change 30 days"
+      },
+      "bp_systolic_avg_7d": {
+        "name": "Systolic 7-day average"
+      },
+      "bp_diastolic_avg_7d": {
+        "name": "Diastolic 7-day average"
+      },
       "bp_classification": {
         "name": "Blood pressure category",
         "state": {
@@ -64,7 +116,99 @@
           "grade_2": "Hypertension grade 2",
           "grade_3": "Hypertension grade 3"
         }
+      },
+      "weight_avg_7d": {
+        "name": "Weight 7-day average"
+      },
+      "weight_trend": {
+        "name": "Weight trend"
+      },
+      "weight_to_goal": {
+        "name": "Weight to goal"
+      },
+      "days_since_weighing": {
+        "name": "Days since last weighing"
+      },
+      "bp_systolic_avg_7d_morning": {
+        "name": "Systolic 7-day average morning"
+      },
+      "bp_diastolic_avg_7d_morning": {
+        "name": "Diastolic 7-day average morning"
+      },
+      "bp_systolic_avg_7d_evening": {
+        "name": "Systolic 7-day average evening"
+      },
+      "bp_diastolic_avg_7d_evening": {
+        "name": "Diastolic 7-day average evening"
+      },
+      "bp_pulse_pressure": {
+        "name": "Pulse pressure"
       }
+    }
+  },
+  "services": {
+    "get_measurements": {
+      "name": "Get measurements",
+      "description": "Returns the measurements of an account as response data, newest first. Uses the data already loaded, no extra cloud request.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "HealthManager Pro account (person)."
+        },
+        "category": {
+          "name": "Category",
+          "description": "Kind of measurement."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Only measurements at or after this time."
+        },
+        "end": {
+          "name": "End",
+          "description": "Only measurements at or before this time."
+        },
+        "limit": {
+          "name": "Limit",
+          "description": "Maximum number of measurements (1–1000)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "weight": "Scale",
+        "bloodPressure": "Blood pressure",
+        "bloodGlucose": "Blood glucose",
+        "pulseOximetry": "Pulse oximeter",
+        "temperature": "Temperature",
+        "ecg": "ECG",
+        "activity": "Activity",
+        "activityPulse": "Activity pulse",
+        "sleep": "Sleep",
+        "water": "Water intake",
+        "medication": "Medication",
+        "medicine": "Medicines",
+        "comment": "Diary"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "The selected account is not a beurer HealthManager Pro entry."
+    },
+    "entry_not_loaded": {
+      "message": "The selected account is not loaded (yet)."
+    }
+  },
+  "issues": {
+    "cloud_unreachable": {
+      "title": "beurer cloud not reachable",
+      "description": "{account} could not fetch measurements from the beurer cloud for more than {hours} hours. The integration keeps trying; if this persists, check your internet connection and whether the HealthManager Pro app still works. Last error: {error}"
+    },
+    "unexpected_response": {
+      "title": "beurer cloud answers in an unknown format",
+      "description": "The beurer cloud returned data for {account} without any known measurement category. The undocumented interface may have changed. Please open an issue on GitHub and attach the diagnostics file."
     }
   }
 }

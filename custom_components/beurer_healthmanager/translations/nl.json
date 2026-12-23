@@ -1,0 +1,214 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "beurer HealthManager Pro",
+        "description": "Log in met je HealthManager Pro-account. Voeg de integratie één keer per persoon (account) toe om meerdere gebruikers van één weegschaal te volgen.",
+        "data": {
+          "email": "E-mail",
+          "password": "Wachtwoord",
+          "region": "Regio"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw aanmelden",
+        "description": "Voer het huidige wachtwoord in voor {email}.",
+        "data": {
+          "password": "Wachtwoord"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Ongeldig e-mailadres of wachtwoord.",
+      "cannot_connect": "De beurer-cloud is niet bereikbaar."
+    },
+    "abort": {
+      "already_configured": "Dit account is al geconfigureerd.",
+      "reauth_successful": "Opnieuw aanmelden gelukt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties",
+        "data": {
+          "scan_interval": "Pollinginterval (minuten)",
+          "goal_weight": "Streefgewicht (kg)"
+        },
+        "data_description": {
+          "scan_interval": "Hoe vaak de beurer-cloud op nieuwe metingen wordt gecontroleerd (5–240). Gebruik de knop \"Vernieuwen\" om direct op te halen.",
+          "goal_weight": "Maakt de sensor \"Afstand tot streefgewicht\" aan (laatste gewicht min streefgewicht). 0 = geen doel."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": {
+        "name": "Vernieuwen"
+      }
+    },
+    "sensor": {
+      "weight": {
+        "name": "Gewicht"
+      },
+      "bmi": {
+        "name": "BMI"
+      },
+      "body_fat": {
+        "name": "Lichaamsvet"
+      },
+      "body_water": {
+        "name": "Lichaamsvocht"
+      },
+      "muscle": {
+        "name": "Spieren"
+      },
+      "bone_mass": {
+        "name": "Botmassa"
+      },
+      "bmr": {
+        "name": "Basaal metabolisme"
+      },
+      "amr": {
+        "name": "Actief metabolisme"
+      },
+      "soft_lean_mass": {
+        "name": "Zachte vetvrije massa"
+      },
+      "lean_body_mass": {
+        "name": "Vetvrije massa"
+      },
+      "protein_mass": {
+        "name": "Eiwitmassa"
+      },
+      "subcutaneous_fat": {
+        "name": "Onderhuids vet"
+      },
+      "ideal_weight": {
+        "name": "Ideaal gewicht"
+      },
+      "measured_at": {
+        "name": "Laatste weging"
+      },
+      "unassigned": {
+        "name": "Niet-toegewezen weegschaalmetingen"
+      },
+      "weight_change_7d": {
+        "name": "Gewichtsverandering 7 dagen"
+      },
+      "weight_change_30d": {
+        "name": "Gewichtsverandering 30 dagen"
+      },
+      "bp_systolic_avg_7d": {
+        "name": "Systolisch 7-daags gemiddelde"
+      },
+      "bp_diastolic_avg_7d": {
+        "name": "Diastolisch 7-daags gemiddelde"
+      },
+      "bp_classification": {
+        "name": "Bloeddrukcategorie",
+        "state": {
+          "optimal": "Optimaal",
+          "normal": "Normaal",
+          "high_normal": "Hoog-normaal",
+          "grade_1": "Hypertensie graad 1",
+          "grade_2": "Hypertensie graad 2",
+          "grade_3": "Hypertensie graad 3"
+        }
+      },
+      "weight_avg_7d": {
+        "name": "Gewicht 7-daags gemiddelde"
+      },
+      "weight_trend": {
+        "name": "Gewichtstrend"
+      },
+      "weight_to_goal": {
+        "name": "Afstand tot streefgewicht"
+      },
+      "days_since_weighing": {
+        "name": "Dagen sinds laatste weging"
+      },
+      "bp_systolic_avg_7d_morning": {
+        "name": "Systolisch 7-daags gemiddelde ochtend"
+      },
+      "bp_diastolic_avg_7d_morning": {
+        "name": "Diastolisch 7-daags gemiddelde ochtend"
+      },
+      "bp_systolic_avg_7d_evening": {
+        "name": "Systolisch 7-daags gemiddelde avond"
+      },
+      "bp_diastolic_avg_7d_evening": {
+        "name": "Diastolisch 7-daags gemiddelde avond"
+      },
+      "bp_pulse_pressure": {
+        "name": "Polsdruk"
+      }
+    }
+  },
+  "services": {
+    "get_measurements": {
+      "name": "Metingen ophalen",
+      "description": "Geeft de metingen van een account terug als responsgegevens, nieuwste eerst. Gebruikt de al geladen gegevens, zonder extra cloudverzoek.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "HealthManager Pro-account (persoon)."
+        },
+        "category": {
+          "name": "Categorie",
+          "description": "Soort meting."
+        },
+        "start": {
+          "name": "Begin",
+          "description": "Alleen metingen vanaf dit tijdstip."
+        },
+        "end": {
+          "name": "Einde",
+          "description": "Alleen metingen tot dit tijdstip."
+        },
+        "limit": {
+          "name": "Limiet",
+          "description": "Maximaal aantal metingen (1–1000)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "weight": "Weegschaal",
+        "bloodPressure": "Bloeddruk",
+        "bloodGlucose": "Bloedglucose",
+        "pulseOximetry": "Pulsoximeter",
+        "temperature": "Temperatuur",
+        "ecg": "ECG",
+        "activity": "Activiteit",
+        "activityPulse": "Activiteitspols",
+        "sleep": "Slaap",
+        "water": "Waterinname",
+        "medication": "Medicijninname",
+        "medicine": "Medicijnen",
+        "comment": "Dagboek"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Het gekozen account is geen beurer HealthManager Pro-item."
+    },
+    "entry_not_loaded": {
+      "message": "Het gekozen account is (nog) niet geladen."
+    }
+  },
+  "issues": {
+    "cloud_unreachable": {
+      "title": "beurer-cloud niet bereikbaar",
+      "description": "{account} kon al meer dan {hours} uur geen metingen uit de beurer-cloud ophalen. De integratie blijft het proberen; als dit aanhoudt, controleer dan je internetverbinding en of de HealthManager Pro-app nog werkt. Laatste fout: {error}"
+    },
+    "unexpected_response": {
+      "title": "beurer-cloud antwoordt in een onbekend formaat",
+      "description": "De beurer-cloud gaf voor {account} gegevens terug zonder bekende meetcategorie. De ongedocumenteerde interface is mogelijk gewijzigd. Open een issue op GitHub en voeg het diagnosebestand toe."
+    }
+  }
+}

@@ -37,13 +37,17 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: BeurerC
     try:
         profile = await coordinator.api.get_profile()
         formats = {k: v for k, v in profile.items() if k.endswith("Format")}
+        # Field names only (no values): shows whether the cloud offers e.g. a goal weight.
+        profile_fields: list[str] | dict[str, str] = sorted(profile)
     except BeurerApiError as err:
         formats = {"error": str(err)}
+        profile_fields = {"error": str(err)}
 
     return {
         "entry": async_redact_data(entry.as_dict(), TO_REDACT | {"data"}),
         "region": entry.data.get("region"),
         "unit_formats": formats,
+        "profile_fields": profile_fields,
         "statistics_sources": sorted(f"{s.category}.{s.field}" for s in coordinator.stat_sources.values()),
         "categories": categories,
     }

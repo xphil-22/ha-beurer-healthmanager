@@ -1,0 +1,214 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "beurer HealthManager Pro",
+        "description": "Connectez-vous avec votre compte HealthManager Pro. Ajoutez l'intégration une fois par personne (compte) pour suivre plusieurs utilisateurs d'une même balance.",
+        "data": {
+          "email": "E-mail",
+          "password": "Mot de passe",
+          "region": "Région"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nouvelle authentification",
+        "description": "Saisissez le mot de passe actuel pour {email}.",
+        "data": {
+          "password": "Mot de passe"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-mail ou mot de passe invalide.",
+      "cannot_connect": "Impossible de joindre le cloud beurer."
+    },
+    "abort": {
+      "already_configured": "Ce compte est déjà configuré.",
+      "reauth_successful": "Nouvelle authentification réussie."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "scan_interval": "Intervalle d'interrogation (minutes)",
+          "goal_weight": "Poids cible (kg)"
+        },
+        "data_description": {
+          "scan_interval": "Fréquence de vérification du cloud beurer pour de nouvelles mesures (5–240). Utilisez le bouton « Actualiser » pour récupérer immédiatement.",
+          "goal_weight": "Crée le capteur « Écart au poids cible » (dernier poids moins l'objectif). 0 = pas d'objectif."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": {
+        "name": "Actualiser"
+      }
+    },
+    "sensor": {
+      "weight": {
+        "name": "Poids"
+      },
+      "bmi": {
+        "name": "IMC"
+      },
+      "body_fat": {
+        "name": "Masse grasse"
+      },
+      "body_water": {
+        "name": "Eau corporelle"
+      },
+      "muscle": {
+        "name": "Muscles"
+      },
+      "bone_mass": {
+        "name": "Masse osseuse"
+      },
+      "bmr": {
+        "name": "Métabolisme de base"
+      },
+      "amr": {
+        "name": "Métabolisme actif"
+      },
+      "soft_lean_mass": {
+        "name": "Masse maigre molle"
+      },
+      "lean_body_mass": {
+        "name": "Masse maigre"
+      },
+      "protein_mass": {
+        "name": "Masse protéique"
+      },
+      "subcutaneous_fat": {
+        "name": "Graisse sous-cutanée"
+      },
+      "ideal_weight": {
+        "name": "Poids idéal"
+      },
+      "measured_at": {
+        "name": "Dernière pesée"
+      },
+      "unassigned": {
+        "name": "Mesures de balance non attribuées"
+      },
+      "weight_change_7d": {
+        "name": "Variation de poids 7 jours"
+      },
+      "weight_change_30d": {
+        "name": "Variation de poids 30 jours"
+      },
+      "bp_systolic_avg_7d": {
+        "name": "Systolique moyenne 7 jours"
+      },
+      "bp_diastolic_avg_7d": {
+        "name": "Diastolique moyenne 7 jours"
+      },
+      "bp_classification": {
+        "name": "Catégorie de tension artérielle",
+        "state": {
+          "optimal": "Optimale",
+          "normal": "Normale",
+          "high_normal": "Normale haute",
+          "grade_1": "Hypertension grade 1",
+          "grade_2": "Hypertension grade 2",
+          "grade_3": "Hypertension grade 3"
+        }
+      },
+      "weight_avg_7d": {
+        "name": "Poids moyenne 7 jours"
+      },
+      "weight_trend": {
+        "name": "Tendance du poids"
+      },
+      "weight_to_goal": {
+        "name": "Écart au poids cible"
+      },
+      "days_since_weighing": {
+        "name": "Jours depuis la dernière pesée"
+      },
+      "bp_systolic_avg_7d_morning": {
+        "name": "Systolique moyenne 7 jours matin"
+      },
+      "bp_diastolic_avg_7d_morning": {
+        "name": "Diastolique moyenne 7 jours matin"
+      },
+      "bp_systolic_avg_7d_evening": {
+        "name": "Systolique moyenne 7 jours soir"
+      },
+      "bp_diastolic_avg_7d_evening": {
+        "name": "Diastolique moyenne 7 jours soir"
+      },
+      "bp_pulse_pressure": {
+        "name": "Pression pulsée"
+      }
+    }
+  },
+  "services": {
+    "get_measurements": {
+      "name": "Obtenir les mesures",
+      "description": "Renvoie les mesures d'un compte comme données de réponse, les plus récentes en premier. Utilise les données déjà chargées, sans requête supplémentaire au cloud.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Compte HealthManager Pro (personne)."
+        },
+        "category": {
+          "name": "Catégorie",
+          "description": "Type de mesure."
+        },
+        "start": {
+          "name": "Début",
+          "description": "Uniquement les mesures à partir de ce moment."
+        },
+        "end": {
+          "name": "Fin",
+          "description": "Uniquement les mesures jusqu'à ce moment."
+        },
+        "limit": {
+          "name": "Limite",
+          "description": "Nombre maximal de mesures (1–1000)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "weight": "Balance",
+        "bloodPressure": "Tension artérielle",
+        "bloodGlucose": "Glycémie",
+        "pulseOximetry": "Oxymètre de pouls",
+        "temperature": "Température",
+        "ecg": "ECG",
+        "activity": "Activité",
+        "activityPulse": "Pouls d'activité",
+        "sleep": "Sommeil",
+        "water": "Hydratation",
+        "medication": "Prise de médicaments",
+        "medicine": "Médicaments",
+        "comment": "Journal"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Le compte sélectionné n'est pas une entrée beurer HealthManager Pro."
+    },
+    "entry_not_loaded": {
+      "message": "Le compte sélectionné n'est pas (encore) chargé."
+    }
+  },
+  "issues": {
+    "cloud_unreachable": {
+      "title": "Cloud beurer injoignable",
+      "description": "{account} n'a pas pu récupérer de mesures du cloud beurer depuis plus de {hours} heures. L'intégration continue d'essayer ; si cela persiste, vérifiez votre connexion internet et que l'application HealthManager Pro fonctionne toujours. Dernière erreur : {error}"
+    },
+    "unexpected_response": {
+      "title": "Le cloud beurer répond dans un format inconnu",
+      "description": "Le cloud beurer a renvoyé des données pour {account} sans aucune catégorie de mesure connue. L'interface non documentée a peut-être changé. Merci d'ouvrir un ticket sur GitHub et de joindre le fichier de diagnostic."
+    }
+  }
+}

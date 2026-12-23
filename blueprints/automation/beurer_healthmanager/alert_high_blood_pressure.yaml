@@ -1,0 +1,66 @@
+blueprint:
+  name: beurer HealthManager Pro – high blood pressure alert
+  description: >-
+    Sends a notification when a new blood pressure measurement reaches a threshold. The default
+    160/100 mmHg is hypertension grade 2 (ESH 2023). Informational only – not a medical alarm.
+  domain: automation
+  source_url: https://github.com/xphil-22/ha-beurer-healthmanager/blob/main/blueprints/automation/beurer_healthmanager/alert_high_blood_pressure.yaml
+  input:
+    account:
+      name: Account
+      description: HealthManager Pro account (person) to watch.
+      selector:
+        config_entry:
+          integration: beurer_healthmanager
+    systolic:
+      name: Systolic threshold
+      default: 160
+      selector:
+        number:
+          min: 100
+          max: 250
+          unit_of_measurement: mmHg
+    diastolic:
+      name: Diastolic threshold
+      default: 100
+      selector:
+        number:
+          min: 60
+          max: 150
+          unit_of_measurement: mmHg
+    notify_device:
+      name: Device to notify
+      description: Device running the Home Assistant Companion app.
+      selector:
+        device:
+          filter:
+            integration: mobile_app
+
+trigger:
+  - trigger: event
+    event_type: beurer_healthmanager_new_measurement
+    event_data:
+      category: bloodPressure
+
+variables:
+  account_entry: !input account
+  sys_limit: !input systolic
+  dia_limit: !input diastolic
+  d: "{{ trigger.event.data.data }}"
+
+condition:
+  - condition: template
+    value_template: >-
+      {{ trigger.event.data.entry_id == account_entry and d.systolic is number and d.diastolic is number
+         and (d.systolic >= sys_limit | float or d.diastolic >= dia_limit | float) }}
+
+action:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: "🩺 {{ d.systolic }}/{{ d.diastolic }} mmHg"
+    message: >-
+      Blood pressure above {{ sys_limit }}/{{ dia_limit }} mmHg{% if d.pulse %}, pulse {{ d.pulse }}{% endif %}.
+      Measure again after a few minutes of rest; talk to your doctor if it stays high.
+
+mode: queued

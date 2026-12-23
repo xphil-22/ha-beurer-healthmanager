@@ -1,0 +1,40 @@
+get_measurements:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: beurer_healthmanager
+    category:
+      required: true
+      default: weight
+      selector:
+        select:
+          translation_key: category
+          options:
+            - weight
+            - bloodPressure
+            - bloodGlucose
+            - pulseOximetry
+            - temperature
+            - ecg
+            - activity
+            - activityPulse
+            - sleep
+            - water
+            - medication
+            - medicine
+            - comment
+    start:
+      selector:
+        datetime:
+    end:
+      selector:
+        datetime:
+    limit:
+      default: 100
+      selector:
+        number:
+          min: 1
+          max: 1000
+          mode: box

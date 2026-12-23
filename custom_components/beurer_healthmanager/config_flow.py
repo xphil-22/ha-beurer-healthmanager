@@ -8,10 +8,24 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, CONF_SCAN_INTERVAL
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .api import BeurerApiError, BeurerAuthError, BeurerHealthManagerApi
-from .const import CONF_REGION, DEFAULT_SCAN_MINUTES, DOMAIN, MAX_SCAN_MINUTES, MIN_SCAN_MINUTES
+from .const import (
+    CONF_GOAL_WEIGHT,
+    CONF_REGION,
+    DEFAULT_SCAN_MINUTES,
+    DOMAIN,
+    MAX_SCAN_MINUTES,
+    MIN_SCAN_MINUTES,
+)
 
 PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
@@ -28,12 +42,18 @@ class BeurerOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(data=user_input)
-        current = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_MINUTES)
+        options = self.config_entry.options
+        current = options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_MINUTES)
         schema = vol.Schema(
             {
                 vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
                     vol.Coerce(int), vol.Range(min=MIN_SCAN_MINUTES, max=MAX_SCAN_MINUTES)
-                )
+                ),
+                # 0 = no goal
+                vol.Required(CONF_GOAL_WEIGHT, default=options.get(CONF_GOAL_WEIGHT, 0)): NumberSelector(
+                    NumberSelectorConfig(min=0, max=300, step=0.1, unit_of_measurement="kg",
+                                         mode=NumberSelectorMode.BOX)
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

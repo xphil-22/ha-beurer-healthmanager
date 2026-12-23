@@ -4,16 +4,27 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 
 from .api import BeurerHealthManagerApi
-from .const import CONF_REGION
+from .const import CONF_REGION, DOMAIN
 from .coordinator import BeurerCoordinator
+from .services import async_setup_services
 from .statistics import HistoryImporter
 
 PLATFORMS = [Platform.BUTTON, Platform.SENSOR]
 
 type BeurerConfigEntry = ConfigEntry[BeurerCoordinator]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BeurerConfigEntry) -> bool:
@@ -52,7 +63,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: BeurerConfigEntry) -> N
     """Forget which measurements were imported (the statistics themselves stay)."""
     from homeassistant.helpers.storage import Store
 
-    from .const import DOMAIN
     from .statistics import STORAGE_VERSION
 
+    for key in ("cloud_unreachable", "unexpected_response"):
+        ir.async_delete_issue(hass, DOMAIN, f"{key}_{entry.entry_id}")
     await Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}.imported").async_remove()

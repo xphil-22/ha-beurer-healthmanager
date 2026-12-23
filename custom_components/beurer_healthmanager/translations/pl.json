@@ -1,0 +1,214 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "beurer HealthManager Pro",
+        "description": "Zaloguj się kontem HealthManager Pro. Dodaj integrację raz na osobę (konto), aby śledzić kilku użytkowników jednej wagi.",
+        "data": {
+          "email": "E-mail",
+          "password": "Hasło",
+          "region": "Region"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Ponowne uwierzytelnienie",
+        "description": "Podaj aktualne hasło dla {email}.",
+        "data": {
+          "password": "Hasło"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Nieprawidłowy e-mail lub hasło.",
+      "cannot_connect": "Nie można połączyć się z chmurą beurer."
+    },
+    "abort": {
+      "already_configured": "To konto jest już skonfigurowane.",
+      "reauth_successful": "Ponowne uwierzytelnienie powiodło się."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje",
+        "data": {
+          "scan_interval": "Interwał odpytywania (minuty)",
+          "goal_weight": "Waga docelowa (kg)"
+        },
+        "data_description": {
+          "scan_interval": "Jak często chmura beurer jest sprawdzana pod kątem nowych pomiarów (5–240). Użyj przycisku „Odśwież”, aby pobrać od razu.",
+          "goal_weight": "Tworzy sensor „Odległość od wagi docelowej” (ostatnia waga minus cel). 0 = brak celu."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": {
+        "name": "Odśwież"
+      }
+    },
+    "sensor": {
+      "weight": {
+        "name": "Waga"
+      },
+      "bmi": {
+        "name": "BMI"
+      },
+      "body_fat": {
+        "name": "Tkanka tłuszczowa"
+      },
+      "body_water": {
+        "name": "Woda w organizmie"
+      },
+      "muscle": {
+        "name": "Mięśnie"
+      },
+      "bone_mass": {
+        "name": "Masa kostna"
+      },
+      "bmr": {
+        "name": "Podstawowa przemiana materii"
+      },
+      "amr": {
+        "name": "Aktywna przemiana materii"
+      },
+      "soft_lean_mass": {
+        "name": "Miękka beztłuszczowa masa ciała"
+      },
+      "lean_body_mass": {
+        "name": "Beztłuszczowa masa ciała"
+      },
+      "protein_mass": {
+        "name": "Masa białka"
+      },
+      "subcutaneous_fat": {
+        "name": "Tłuszcz podskórny"
+      },
+      "ideal_weight": {
+        "name": "Waga idealna"
+      },
+      "measured_at": {
+        "name": "Ostatnie ważenie"
+      },
+      "unassigned": {
+        "name": "Nieprzypisane pomiary wagi"
+      },
+      "weight_change_7d": {
+        "name": "Zmiana wagi 7 dni"
+      },
+      "weight_change_30d": {
+        "name": "Zmiana wagi 30 dni"
+      },
+      "bp_systolic_avg_7d": {
+        "name": "Skurczowe średnia 7 dni"
+      },
+      "bp_diastolic_avg_7d": {
+        "name": "Rozkurczowe średnia 7 dni"
+      },
+      "bp_classification": {
+        "name": "Kategoria ciśnienia krwi",
+        "state": {
+          "optimal": "Optymalne",
+          "normal": "Prawidłowe",
+          "high_normal": "Wysokie prawidłowe",
+          "grade_1": "Nadciśnienie 1. stopnia",
+          "grade_2": "Nadciśnienie 2. stopnia",
+          "grade_3": "Nadciśnienie 3. stopnia"
+        }
+      },
+      "weight_avg_7d": {
+        "name": "Waga średnia 7 dni"
+      },
+      "weight_trend": {
+        "name": "Trend wagi"
+      },
+      "weight_to_goal": {
+        "name": "Odległość od wagi docelowej"
+      },
+      "days_since_weighing": {
+        "name": "Dni od ostatniego ważenia"
+      },
+      "bp_systolic_avg_7d_morning": {
+        "name": "Skurczowe średnia 7 dni rano"
+      },
+      "bp_diastolic_avg_7d_morning": {
+        "name": "Rozkurczowe średnia 7 dni rano"
+      },
+      "bp_systolic_avg_7d_evening": {
+        "name": "Skurczowe średnia 7 dni wieczorem"
+      },
+      "bp_diastolic_avg_7d_evening": {
+        "name": "Rozkurczowe średnia 7 dni wieczorem"
+      },
+      "bp_pulse_pressure": {
+        "name": "Ciśnienie tętna"
+      }
+    }
+  },
+  "services": {
+    "get_measurements": {
+      "name": "Pobierz pomiary",
+      "description": "Zwraca pomiary konta jako dane odpowiedzi, od najnowszych. Korzysta z już wczytanych danych, bez dodatkowego zapytania do chmury.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Konto HealthManager Pro (osoba)."
+        },
+        "category": {
+          "name": "Kategoria",
+          "description": "Rodzaj pomiaru."
+        },
+        "start": {
+          "name": "Początek",
+          "description": "Tylko pomiary od tego momentu."
+        },
+        "end": {
+          "name": "Koniec",
+          "description": "Tylko pomiary do tego momentu."
+        },
+        "limit": {
+          "name": "Limit",
+          "description": "Maksymalna liczba pomiarów (1–1000)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "weight": "Waga",
+        "bloodPressure": "Ciśnienie krwi",
+        "bloodGlucose": "Glukoza we krwi",
+        "pulseOximetry": "Pulsoksymetr",
+        "temperature": "Temperatura",
+        "ecg": "EKG",
+        "activity": "Aktywność",
+        "activityPulse": "Tętno aktywności",
+        "sleep": "Sen",
+        "water": "Spożycie wody",
+        "medication": "Przyjmowanie leków",
+        "medicine": "Leki",
+        "comment": "Dziennik"
+      }
+    }
+  },
+  "exceptions": {
+    "entry_not_found": {
+      "message": "Wybrane konto nie jest wpisem beurer HealthManager Pro."
+    },
+    "entry_not_loaded": {
+      "message": "Wybrane konto nie jest (jeszcze) wczytane."
+    }
+  },
+  "issues": {
+    "cloud_unreachable": {
+      "title": "Chmura beurer niedostępna",
+      "description": "{account} od ponad {hours} godz. nie może pobrać pomiarów z chmury beurer. Integracja próbuje dalej; jeśli problem się utrzymuje, sprawdź połączenie z internetem i czy aplikacja HealthManager Pro nadal działa. Ostatni błąd: {error}"
+    },
+    "unexpected_response": {
+      "title": "Chmura beurer odpowiada w nieznanym formacie",
+      "description": "Chmura beurer zwróciła dane dla {account} bez żadnej znanej kategorii pomiarów. Nieudokumentowany interfejs mógł się zmienić. Zgłoś problem na GitHubie i dołącz plik diagnostyczny."
+    }
+  }
+}
