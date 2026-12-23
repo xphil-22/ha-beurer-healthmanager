@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
+from aiobeurer import BeurerApiError, BeurerAuthError, BeurerClient, record_time
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_SCAN_INTERVAL
 from homeassistant.core import HomeAssistant
@@ -14,7 +15,6 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import BeurerApiError, BeurerAuthError, BeurerHealthManagerApi, record_time
 from .const import (
     CATEGORIES,
     DEFAULT_SCAN_MINUTES,
@@ -72,7 +72,7 @@ class BeurerData:
 class BeurerCoordinator(DataUpdateCoordinator[BeurerData]):
     """Polls the cloud for all categories of one HealthManager Pro account."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: BeurerHealthManagerApi) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: BeurerClient) -> None:
         minutes = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_MINUTES)
         super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=timedelta(minutes=minutes))
         self.api = api

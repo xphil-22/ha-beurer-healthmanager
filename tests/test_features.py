@@ -3,19 +3,19 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import pytest
+from aiobeurer import BeurerApiError, SyncResult
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.beurer_healthmanager.api import BeurerApiError, SyncResult
 from custom_components.beurer_healthmanager.const import DOMAIN
 from custom_components.beurer_healthmanager.sensor import bp_period, weight_trend
 
 from .conftest import DAY, T0
 
 P = "sensor.healthmanager_pro_test_"
-GET_RECORDS = "custom_components.beurer_healthmanager.api.BeurerHealthManagerApi.get_records"
+GET_RECORDS = "aiobeurer.BeurerClient.get_records"
 
 
 def _utc(ts: int) -> datetime:

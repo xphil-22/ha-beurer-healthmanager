@@ -183,10 +183,14 @@ Under *Configure* you can change the polling interval and set an optional **goal
 
 ## Test the API without Home Assistant
 
+The cloud client is the separate library [aiobeurer](https://github.com/xphil-22/aiobeurer),
+which comes with a small command line check:
+
 ```bash
-python tools/test_api.py          # EU backend, asks for e-mail/password
-python tools/test_api.py --us     # US backend
-python tools/test_api.py --raw    # also print the newest raw entry per category
+pip install aiobeurer
+python -m aiobeurer                       # EU backend, asks for e-mail/password
+python -m aiobeurer --region us           # US backend
+python -m aiobeurer --history --json      # complete history as JSON
 ```
 
 ## How it works

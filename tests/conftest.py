@@ -6,9 +6,9 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from aiobeurer import SyncResult
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.beurer_healthmanager.api import SyncResult
 from custom_components.beurer_healthmanager.const import DOMAIN
 
 DAY = 86_400
@@ -71,10 +71,10 @@ def mock_api(records):
         calls.append(history)
         return SyncResult(records=copy.deepcopy(records), deleted={})
 
-    with patch("custom_components.beurer_healthmanager.api.BeurerHealthManagerApi.login", login), patch(
-        "custom_components.beurer_healthmanager.api.BeurerHealthManagerApi.get_records", get_records
+    with patch("aiobeurer.BeurerClient.login", login), patch(
+        "aiobeurer.BeurerClient.get_records", get_records
     ), patch(
-        "custom_components.beurer_healthmanager.api.BeurerHealthManagerApi.get_profile",
+        "aiobeurer.BeurerClient.get_profile",
         return_value={"weightFormat": 0, "glucoseFormat": 0},
     ):
         records["_calls"] = calls  # type: ignore[assignment]

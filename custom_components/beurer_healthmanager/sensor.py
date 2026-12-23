@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
+from aiobeurer import record_time
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -25,7 +26,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .api import record_time
 from .const import CATEGORIES, CONF_GOAL_WEIGHT, META_FIELDS, NON_MEASUREMENT
 from .coordinator import BeurerCoordinator, BeurerData, StatSource
 from .entity import BeurerEntity

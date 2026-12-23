@@ -19,12 +19,12 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Any
 
+from aiobeurer import record_time
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .api import record_time
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
