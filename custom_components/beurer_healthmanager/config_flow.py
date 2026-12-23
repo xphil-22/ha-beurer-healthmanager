@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
+from aiobeurer import BeurerApiError, BeurerAuthError, BeurerClient
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, CONF_SCAN_INTERVAL
 from homeassistant.core import callback
@@ -17,7 +18,6 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
-from .api import BeurerApiError, BeurerAuthError, BeurerHealthManagerApi
 from .const import (
     CONF_GOAL_WEIGHT,
     CONF_REGION,
@@ -69,10 +69,10 @@ class BeurerConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry: ConfigEntry) -> BeurerOptionsFlow:
         return BeurerOptionsFlow()
 
-    async def _validate(self, data: Mapping[str, Any]) -> tuple[str | None, BeurerHealthManagerApi]:
-        api = BeurerHealthManagerApi(
-            async_get_clientsession(self.hass), data[CONF_EMAIL].strip(), data[CONF_PASSWORD],
-            data.get(CONF_REGION, "eu"),
+    async def _validate(self, data: Mapping[str, Any]) -> tuple[str | None, BeurerClient]:
+        api = BeurerClient(
+            data[CONF_EMAIL].strip(), data[CONF_PASSWORD],
+            session=async_get_clientsession(self.hass), region=data.get(CONF_REGION, "eu"),
         )
         try:
             await api.login()

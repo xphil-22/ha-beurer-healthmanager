@@ -1,6 +1,7 @@
 """beurer HealthManager Pro integration (unofficial)."""
 from __future__ import annotations
 
+from aiobeurer import BeurerClient
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant, callback
@@ -9,7 +10,6 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from .api import BeurerHealthManagerApi
 from .const import CONF_REGION, DOMAIN
 from .coordinator import BeurerCoordinator
 from .services import async_setup_services
@@ -28,11 +28,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BeurerConfigEntry) -> bool:
-    api = BeurerHealthManagerApi(
-        async_get_clientsession(hass),
+    api = BeurerClient(
         entry.data[CONF_EMAIL],
         entry.data[CONF_PASSWORD],
-        entry.data.get(CONF_REGION, "eu"),
+        session=async_get_clientsession(hass),
+        region=entry.data.get(CONF_REGION, "eu"),
     )
     coordinator = BeurerCoordinator(hass, entry, api)
     await coordinator.async_config_entry_first_refresh()

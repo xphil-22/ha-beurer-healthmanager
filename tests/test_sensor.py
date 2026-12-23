@@ -107,14 +107,14 @@ async def test_new_category_event_and_button(hass, mock_api, entry):
 
 async def test_deleted_entries(hass, mock_api, entry):
     await _setup(hass, entry)
-    from custom_components.beurer_healthmanager.api import SyncResult
+    from aiobeurer import SyncResult
 
     async def get_records(self, history=False, max_pages=100):
         return SyncResult(records={"weight": []}, deleted={"weight": {str(T0 + 300)}})
 
     from unittest.mock import patch
 
-    with patch("custom_components.beurer_healthmanager.api.BeurerHealthManagerApi.get_records", get_records):
+    with patch("aiobeurer.BeurerClient.get_records", get_records):
         await entry.runtime_data.async_refresh()
     assert hass.states.get(P + "weight").state == "72.98"
 
@@ -137,7 +137,7 @@ async def test_device_name_without_first_name(hass, mock_api, entry):
     from homeassistant.helpers import device_registry as dr
 
     with patch(
-        "custom_components.beurer_healthmanager.api.BeurerHealthManagerApi.first_name",
+        "aiobeurer.BeurerClient.first_name",
         new_callable=PropertyMock, return_value=None,
     ):
         await _setup(hass, entry)

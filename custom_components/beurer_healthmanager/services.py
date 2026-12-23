@@ -5,13 +5,13 @@ import re
 from typing import Any
 
 import voluptuous as vol
+from aiobeurer import record_time
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
-from .api import record_time
 from .const import CATEGORIES, DOMAIN, SERVICE_GET_MEASUREMENTS
 
 # Translation keys must be snake_case: blood_pressure -> bloodPressure (the cloud's name).

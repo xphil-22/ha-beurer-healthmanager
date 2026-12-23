@@ -1,9 +1,9 @@
 from unittest.mock import patch
 
+from aiobeurer import BeurerAuthError
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.beurer_healthmanager.api import BeurerAuthError
 from custom_components.beurer_healthmanager.const import DOMAIN
 
 USER = {"email": " test@example.com ", "password": "pw", "region": "eu"}
@@ -40,7 +40,7 @@ async def test_options_flow(hass, mock_api, entry):
 
 
 async def test_invalid_auth(hass):
-    with patch("custom_components.beurer_healthmanager.api.BeurerHealthManagerApi.login", side_effect=BeurerAuthError):
+    with patch("aiobeurer.BeurerClient.login", side_effect=BeurerAuthError):
         r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
         r = await hass.config_entries.flow.async_configure(r["flow_id"], USER)
     assert r["type"] is FlowResultType.FORM
