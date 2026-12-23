@@ -41,6 +41,22 @@ The app keeps working as usual.
 - **Repairs**: a notice under *Settings → Repairs* when the beurer cloud has been unreachable for more
   than 6 hours or suddenly answers in an unknown format.
 
+### Which scales?
+
+Every beurer scale that transfers its measurements to the **HealthManager Pro** app – the integration
+reads the cloud, so the model does not matter. According to beurer's product pages and catalogues,
+these scales work with the app, for example:
+
+- BF 500, BF 600 Pure
+- BF 880 WiFi, BF 980 WiFi
+- BF 915 Signature Line
+- BF 990, BF 1000
+- BF 105 Body Complete
+
+The BF 880 has been confirmed by a user. The list is not complete: if your scale shows up in the
+HealthManager Pro app, its values arrive in Home Assistant. The same applies to blood pressure monitors
+and the other beurer devices of the app.
+
 ### Measurement history
 
 Home Assistant normally records a value when it is *polled*, not when it was *measured*, and knows
