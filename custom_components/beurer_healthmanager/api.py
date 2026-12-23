@@ -157,19 +157,21 @@ class BeurerHealthManagerApi:
 
         Without `history` only the newest PAGE_SIZE entries per category are returned. With
         `history` older pages are fetched per category via endTime=<oldest id> (exclusive),
-        which returns the complete history of the account.
+        which returns the complete history of the account. The cloud also returns pages with
+        fewer than PAGE_SIZE entries while older ones exist, so paging only stops at an empty
+        page, a cursor that does not move or `max_pages`.
         """
         result = SyncResult()
         pages: dict[str, tuple[int, int | None]] = {}  # category -> (raw count, oldest id)
         self._merge(result, await self._sync(), pages)
         if history:
             for category in list(pages):
-                count, oldest = pages[category]
+                _, oldest = pages[category]
                 fetched = 1
-                while count >= PAGE_SIZE and oldest is not None and fetched < max_pages:
+                while oldest is not None and fetched < max_pages:
                     sub: dict[str, tuple[int, int | None]] = {}
                     self._merge(result, await self._sync(oldest), sub, only=category)
-                    count, new_oldest = sub.get(category, (0, None))
+                    _, new_oldest = sub.get(category, (0, None))
                     if new_oldest is None or new_oldest >= oldest:
                         break
                     oldest = new_oldest
